@@ -757,13 +757,14 @@
       margin-top: 8px;
     }
 
-    @media (min-width: 980px) {
+    /* 양쪽 광고 상자는 같은 너비(186px)로 맞춤 */
+    @media (min-width: 1080px) and (min-height: 720px) {
       #adRail {
         position: fixed;
         top: 50%;
         left: calc(50% + 320px + 20px);
         transform: translateY(-50%);
-        width: 150px;
+        width: 186px;
         margin: 0;
         z-index: 20;
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
