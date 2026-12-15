@@ -709,7 +709,7 @@
     .action-affiliate-note {
       font-size: 11px;
       color: var(--muted);
-      margin-top: 8px;
+      margin: -6px 0 14px;
       text-align: center;
     }
 
@@ -956,13 +956,8 @@
       <button type="button" class="copy-btn" id="cbCopyBtn" onclick="copyCbSummary()">전체 계산 요약 텍스트 복사하기</button>
     </section>
 
-    <section class="action-card" id="dynamicActionCard">
-      <div class="action-tag" id="actionTag">맞춤 다음 단계</div>
-      <div class="action-title" id="actionTitle">-</div>
-      <div class="action-desc" id="actionDesc">-</div>
-      <a href="#setup-link" target="_blank" rel="noopener noreferrer" class="action-link" id="actionLink" onclick="handleDynamicAction(event)">-</a>
-      <div class="action-affiliate-note" id="actionAffiliateNote"></div>
-    </section>
+    <div id="dynamicActionCards"></div>
+    <div class="action-affiliate-note" id="coupangDisclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
 
     <footer class="disclaimer">
       <strong>[이용 안내 및 면책 고지]</strong><br />
@@ -973,9 +968,9 @@
 
   <script>
     const AFFILIATE_LINKS = {
-      daycarePrep: '#',
-      coupleFinance: '#',
-      babyInsurance: '#'
+      homeCare: 'https://link.coupang.com/a/jvclvDxzsi',
+      daycarePrep: 'https://link.coupang.com/a/jvcOoMJnbg',
+      parentalLeave: 'https://link.coupang.com/a/jvcS3bItoW'
     };
 
     const LOCAL_GRANTS_DB = [
@@ -1013,7 +1008,6 @@
     let residencyMonths = 12;
     let leaveMode = 'couple';
     let tableViewMode = 'accrued';
-    let activeActionKey = 'coupleFinance';
     let cbLastSummaryText = '';
 
     const VOUCHER_AGE0 = 54;
@@ -1292,45 +1286,40 @@
     }
 
     function updateDynamicActionSlot() {
-      const tag = document.getElementById('actionTag');
-      const title = document.getElementById('actionTitle');
-      const desc = document.getElementById('actionDesc');
-      const link = document.getElementById('actionLink');
-      const note = document.getElementById('actionAffiliateNote');
-
-      if (careType !== 'home') {
-        activeActionKey = 'daycarePrep';
-        tag.textContent = '어린이집 등원 준비 안내';
-        title.textContent = '어린이집 입소 필수 준비물 & 낮잠이불·네임스티커 모아보기';
-        desc.textContent = '어린이집 등원 시 부모급여 차액 정산과 함께 입소 전 준비해야 할 필수 품목 리스트를 확인해 보세요.';
-        link.textContent = '어린이집 입소 필수 준비물 체크리스트 보기';
-        link.href = AFFILIATE_LINKS.daycarePrep;
-        note.textContent = AFFILIATE_LINKS.daycarePrep !== '#' ? '이 포스팅은 제휴 마케팅 활동의 일환으로 일정액의 수수료를 제공받을 수 있습니다.' : '';
-      } else if (leaveMode === 'couple') {
-        activeActionKey = 'coupleFinance';
-        tag.textContent = '맞벌이 육아휴직 가계 관리';
-        title.textContent = '부부 육아휴직 기간 소득 공백·고정지출 자동 관리 체크리스트';
-        desc.textContent = '6+6 특례 종료(7개월차 이후) 시 월 상한 160만 원 전환에 대비해 가계 현금흐름과 자동이체를 미리 점검해 보세요.';
-        link.textContent = '맞벌이 휴직 가계부 & 신청 서류 체크리스트 확인하기';
-        link.href = AFFILIATE_LINKS.coupleFinance;
-        note.textContent = '';
+      const cards = [];
+      if (careType === 'home') {
+        cards.push({
+          key: 'homeCare',
+          tag: '가정보육 맞춤 추천',
+          title: '집에서 아이 키울 때 많이 찾는 가정보육 육아템 모아보기',
+          desc: '가정보육 가산금·부모급여를 받는 동안 집에서 쓰기 좋은 육아용품을 쿠팡에서 확인해 보세요.',
+          btn: '가정보육 육아템 보러 가기'
+        });
       } else {
-        activeActionKey = 'babyInsurance';
-        tag.textContent = '출산 전후 필수 점검';
-        title.textContent = '출생신고 후 한 번에 신청할 지원금 & 우리 아이 첫 보험 비교하기';
-        desc.textContent = '첫만남이용권·부모급여 신청 시기와 함께 신생아 실손·어린이보험 핵심 보장 기준을 한눈에 비교해 보세요.';
-        link.textContent = '우리 아이 첫 보험료·지원금 활용 가이드 확인하기';
-        link.href = AFFILIATE_LINKS.babyInsurance;
-        note.textContent = '';
+        cards.push({
+          key: 'daycarePrep',
+          tag: '어린이집 등원 준비',
+          title: '어린이집 입소 준비물 & 낮잠이불·네임스티커 모아보기',
+          desc: '등원 전에 챙겨야 할 준비물을 쿠팡에서 한 번에 확인해 보세요.',
+          btn: '어린이집 준비물 보러 가기'
+        });
       }
-    }
-
-    function handleDynamicAction(e) {
-      const targetUrl = AFFILIATE_LINKS[activeActionKey];
-      if (!targetUrl || targetUrl === '#') {
-        e.preventDefault();
-        alert('[3단계 수익 연결 자리: ' + activeActionKey + ']\n코드 상단 AFFILIATE_LINKS 설정에 쿠팡파트너스나 CPA 제휴 링크를 넣으면 해당 페이지로 바로 연결됩니다.');
+      if (leaveMode === 'single' || leaveMode === 'couple') {
+        cards.push({
+          key: 'parentalLeave',
+          tag: leaveMode === 'couple' ? '부부 육아휴직 맞춤 추천' : '육아휴직 맞춤 추천',
+          title: '육아휴직 기간에 많이 찾는 육아용품 모아보기',
+          desc: '휴직 중 아이와 함께하는 시간에 필요한 육아용품을 쿠팡에서 확인해 보세요.',
+          btn: '육아휴직 육아템 보러 가기'
+        });
       }
+      document.getElementById('dynamicActionCards').innerHTML = cards.map(c => `
+        <section class="action-card">
+          <div class="action-tag">${c.tag}</div>
+          <div class="action-title">${c.title}</div>
+          <div class="action-desc">${c.desc}</div>
+          <a href="${AFFILIATE_LINKS[c.key]}" target="_blank" rel="sponsored noopener noreferrer" class="action-link">${c.btn}</a>
+        </section>`).join('');
     }
 
     function calculateChildbirth() {
