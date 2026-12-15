@@ -713,6 +713,68 @@
       text-align: center;
     }
 
+    /* 쿠팡 파트너스 광고: 좁은 화면에서는 결과 아래, 넓은 화면에서는 계산기 오른쪽에 고정 */
+    .ad-rail {
+      background: #fff;
+      border: 1px solid #dbe6f6;
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .ad-rail-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .ad-rail-items {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ad-item-label {
+      font-size: 11px;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+
+    .ad-item iframe {
+      display: block;
+      width: 120px;
+      height: 240px;
+      border: 0;
+    }
+
+    .ad-rail-note {
+      font-size: 10.5px;
+      color: var(--muted);
+      line-height: 1.4;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 980px) {
+      .ad-rail {
+        position: fixed;
+        top: 50%;
+        left: calc(50% + 320px + 20px);
+        transform: translateY(-50%);
+        width: 150px;
+        margin: 0;
+        z-index: 20;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+      }
+
+      .ad-rail-items {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
     .disclaimer {
       font-size: 11.5px;
       color: var(--muted);
@@ -956,8 +1018,11 @@
       <button type="button" class="copy-btn" id="cbCopyBtn" onclick="copyCbSummary()">전체 계산 요약 텍스트 복사하기</button>
     </section>
 
-    <div id="dynamicActionCards"></div>
-    <div class="action-affiliate-note" id="coupangDisclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+    <aside class="ad-rail" id="adRail" aria-label="추천 상품">
+      <div class="ad-rail-title">맞춤 추천 육아템</div>
+      <div class="ad-rail-items" id="dynamicActionCards"></div>
+      <div class="ad-rail-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+    </aside>
 
     <footer class="disclaimer">
       <strong>[이용 안내 및 면책 고지]</strong><br />
@@ -967,10 +1032,11 @@
   </div>
 
   <script>
-    const AFFILIATE_LINKS = {
-      homeCare: 'https://link.coupang.com/a/jvclvDxzsi',
-      daycarePrep: 'https://link.coupang.com/a/jvcOoMJnbg',
-      parentalLeave: 'https://link.coupang.com/a/jvcS3bItoW'
+    // 쿠팡 파트너스 '이미지 + 텍스트' 광고 (iframe 주소만 바꾸면 상품이 바뀝니다)
+    const COUPANG_ADS = {
+      homeCare: { iframe: 'https://coupa.ng/crV7rW' },      // 가정보육: 하기스 네이처메이드 기저귀
+      daycarePrep: { iframe: 'https://coupa.ng/crV77y' },   // 어린이집 등원: 아띠래빗 양면 낮잠이불
+      parentalLeave: { iframe: 'https://coupa.ng/crV6XK' }  // 육아휴직: 조르단 스텝1 칫솔
     };
 
     const LOCAL_GRANTS_DB = [
@@ -1286,40 +1352,25 @@
     }
 
     function updateDynamicActionSlot() {
-      const cards = [];
+      const items = [];
       if (careType === 'home') {
-        cards.push({
-          key: 'homeCare',
-          tag: '가정보육 맞춤 추천',
-          title: '집에서 아이 키울 때 많이 찾는 가정보육 육아템 모아보기',
-          desc: '가정보육 가산금·부모급여를 받는 동안 집에서 쓰기 좋은 육아용품을 쿠팡에서 확인해 보세요.',
-          btn: '가정보육 육아템 보러 가기'
-        });
+        items.push({ label: '가정보육 추천', ...COUPANG_ADS.homeCare });
       } else {
-        cards.push({
-          key: 'daycarePrep',
-          tag: '어린이집 등원 준비',
-          title: '어린이집 입소 준비물 & 낮잠이불·네임스티커 모아보기',
-          desc: '등원 전에 챙겨야 할 준비물을 쿠팡에서 한 번에 확인해 보세요.',
-          btn: '어린이집 준비물 보러 가기'
-        });
+        items.push({ label: '어린이집 등원 추천', ...COUPANG_ADS.daycarePrep });
       }
       if (leaveMode === 'single' || leaveMode === 'couple') {
-        cards.push({
-          key: 'parentalLeave',
-          tag: leaveMode === 'couple' ? '부부 육아휴직 맞춤 추천' : '육아휴직 맞춤 추천',
-          title: '육아휴직 기간에 많이 찾는 육아용품 모아보기',
-          desc: '휴직 중 아이와 함께하는 시간에 필요한 육아용품을 쿠팡에서 확인해 보세요.',
-          btn: '육아휴직 육아템 보러 가기'
-        });
+        items.push({ label: '육아휴직 추천', ...COUPANG_ADS.parentalLeave });
       }
-      document.getElementById('dynamicActionCards').innerHTML = cards.map(c => `
-        <section class="action-card">
-          <div class="action-tag">${c.tag}</div>
-          <div class="action-title">${c.title}</div>
-          <div class="action-desc">${c.desc}</div>
-          <a href="${AFFILIATE_LINKS[c.key]}" target="_blank" rel="sponsored noopener noreferrer" class="action-link">${c.btn}</a>
-        </section>`).join('');
+      const box = document.getElementById('dynamicActionCards');
+      const html = items.map(it => `
+        <div class="ad-item">
+          <div class="ad-item-label">${it.label}</div>
+          <iframe src="${it.iframe}" width="120" height="240" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" title="${it.label} 쿠팡 상품"></iframe>
+        </div>`).join('');
+      if (box.dataset.key !== items.map(it => it.iframe).join('|')) {
+        box.dataset.key = items.map(it => it.iframe).join('|');
+        box.innerHTML = html;
+      }
     }
 
     function calculateChildbirth() {
