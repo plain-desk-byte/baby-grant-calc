@@ -758,7 +758,7 @@
     }
 
     @media (min-width: 980px) {
-      .ad-rail {
+      #adRail {
         position: fixed;
         top: 50%;
         left: calc(50% + 320px + 20px);
@@ -772,6 +772,29 @@
       .ad-rail-items {
         flex-direction: column;
         align-items: center;
+      }
+    }
+
+    .ad-dynamic {
+      display: block;
+      width: 160px;
+      height: 600px;
+      border: 0;
+      margin: 0 auto;
+    }
+
+    /* 왼쪽 다이나믹 배너: 양옆 공간과 세로 높이가 충분할 때만 계산기 왼쪽에 고정 */
+    @media (min-width: 1080px) and (min-height: 720px) {
+      .ad-rail-left {
+        position: fixed;
+        top: 50%;
+        left: auto;
+        right: calc(50% + 320px + 20px);
+        transform: translateY(-50%);
+        width: 186px;
+        margin: 0;
+        z-index: 20;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
       }
     }
 
@@ -1021,6 +1044,12 @@
     <aside class="ad-rail" id="adRail" aria-label="추천 상품">
       <div class="ad-rail-title">맞춤 추천 육아템</div>
       <div class="ad-rail-items" id="dynamicActionCards"></div>
+      <div class="ad-rail-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
+    </aside>
+
+    <aside class="ad-rail ad-rail-left" id="adRailLeft" aria-label="쿠팡 추천 상품">
+      <div class="ad-rail-title">오늘의 추천 상품</div>
+      <iframe class="ad-dynamic" src="https://ads-partners.coupang.com/widgets.html?id=1066950&template=carousel&trackingCode=AF2863137&subId=&width=160&height=600&tsource=" width="160" height="600" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" title="쿠팡 추천 상품"></iframe>
       <div class="ad-rail-note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
     </aside>
 
